@@ -108,6 +108,27 @@
     border:1px solid rgba(183,138,42,.35);color:var(--gold);display:flex;align-items:center;
     justify-content:center;font-size:18px;transition:.2s}
   #mute:hover{border-color:var(--gold);background:#1c2024}
+
+  /* ── 开发团队展示栏（底部状态行上方的一排卡片，由脚本里的 DEVELOPERS 名单生成） ── */
+  .devs{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .devs-label{font-size:12px;letter-spacing:.3em;color:var(--gold);font-weight:600;text-transform:uppercase}
+  /* 单张开发人员卡片：左头像 + 右昵称/职位，整张卡片可点击跳转 Steam 主页 */
+  .dev{display:flex;align-items:center;gap:10px;padding:7px 14px 7px 8px;border-radius:5px;
+    background:var(--card);border:1px solid rgba(183,138,42,.35);text-decoration:none;color:var(--txt);transition:.2s}
+  .dev:hover{border-color:var(--gold);background:#1c2024}
+  /* 圆形头像：有头像图片就显示图片，没有就用昵称首字 + 金色渐变底 */
+  .dev .av{width:32px;height:32px;border-radius:50%;flex:0 0 32px;display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(135deg,var(--gold),var(--hl));color:#111;font-weight:700;font-size:14px;overflow:hidden}
+  .dev .av img{width:100%;height:100%;object-fit:cover;display:block}
+  .dev .nm{font-size:13px;font-weight:600;color:var(--txt);line-height:1.3}
+  .dev .rl{font-size:11px;color:var(--txt2);line-height:1.3}
+  /* 当前加载的玩家就是这位开发人员时：卡片金色高亮，并加“当前玩家”小标签 */
+  .dev.me{border-color:var(--hl);box-shadow:0 0 14px rgba(208,163,58,.4)}
+  .dev .me-tag{font-size:10px;color:#111;background:var(--hl);border-radius:3px;padding:1px 5px;font-weight:700;margin-left:6px;vertical-align:1px}
+  /* 左上角“开发人员正在进入”徽章：默认隐藏，SteamID 匹配到名单才显示 */
+  .dev-badge{display:none;margin-top:14px;padding:6px 14px;border-radius:5px;font-size:13px;font-weight:600;
+    color:var(--hl);background:rgba(183,138,42,.14);border:1px solid rgba(208,163,58,.55);letter-spacing:.06em}
+  .dev-badge.show{display:inline-block}
 </style>
 </head>
 <body>
@@ -121,16 +142,19 @@
     <div class="top">
       <!-- 左上角：站点标志 -->
       <div class="brand">
-        <div class="kicker">SCP 基金会 · 31 号站点</div>
-        <h1>PARANOIA <b>SCP-RP</b></h1>
+        <div class="kicker">SCP 基金会 · 9 号站点</div>
+        <h1>WHT <b>SCP-RP</b></h1>
         <div class="gold-line"></div>
+        <!-- 开发人员身份徽章：只有当前加载的玩家 SteamID 在开发名单里才会显示（见脚本 DEVELOPERS） -->
+        <div id="dev-badge" class="dev-badge"></div>
       </div>
       <!-- 右上角：服务器信息（由 GMod 传入的 GameDetails 或 URL 参数填充） -->
       <div class="srv">
-        <div class="row"><b id="srv-name">加载中……</b></div>
-        <div class="row">模式：<span id="srv-gm">—</span></div>
-        <div class="row">地图：<span id="srv-map">—</span></div>
-        <div class="row">人数上限：<span id="srv-max">—</span></div>
+        <div class="row"><b id="srv-name">加载中，稍安勿躁……</b></div>
+        <div class="row">模式：DarckRP<span id="srv-gm">—</span></div>
+        <div class="row">地图：SITE09<span id="srv-map">—</span></div>
+        <div class="row">人数上限：不知道<span id="srv-max">—</span></div>
+		    <div class="row">这里不是小孩子过家家<span id="srv-XHZ">—</span></div>
       </div>
     </div>
 
@@ -142,12 +166,14 @@
 
     <!-- 底部：加载状态 + 进度条 + 链接/静音 -->
     <div class="bottom">
+      <!-- 开发团队展示栏：内容由脚本里的 DEVELOPERS 名单自动生成，名单为空时整行隐藏 -->
+      <div class="devs" id="devs"></div>
       <div class="status"><span class="dot"></span><span>正在加载站点资源……请勿关闭窗口</span></div>
       <div class="bar"></div>
       <div class="footer">
         <div class="links">
-          <a href="https://discord.gg/fVGj26qhAc" target="_blank">Discord</a>
-          <a href="https://docs.google.com/document/d/1aeG8p1s2y17Z7n1Uakwd0wvdyozI81xklwOzF8ykNKY/edit" target="_blank">规则</a>
+          <a href="https://chat.xiaoheihe.cn/app/room/4012606390641737728" target="_blank">黑盒语音</a>
+          <a href="https://docs.qq.com/doc/DR0VqYUJkY29jR0VE" target="_blank">规则</a>
         </div>
         <div id="mute" title="声音">♪</div>
       </div>
@@ -157,6 +183,8 @@
   <!-- 背景音乐播放器：从 audio/ 中随机选一首循环播放（见下方 TRACKS） -->
   <audio id="bgm" loop autoplay></audio>
 
+
+
 <script>
   // ── 1. 幻灯片图片列表：把图片放进 img/ 目录后在这里按文件名列出 ──
   // 注意：这里写的是 .png，与目录中实际的 img/1.png ~ img/4.png 对应。
@@ -165,18 +193,32 @@
   // ── 2. 简报文案（服务器规则/玩法提示），与上方界面文字一样已翻译为中文，按顺序循环播放 ──
   // 想改内容直接改这里的字符串即可，每条不宜太长（一行排不下会折行，区域有最小高度不会跳动）。
   const TIPS = [
-    "遵守收容规程。任何违规行为都将按 31 号站点章程惩处。",
-    "安保人员及以上级别可在车库通过 F7 租用车辆",
-    "随时可按 F9 打开手册，查看你的权限与职责。",
+    "遵守收容规程。任何违规行为都将按 SITE09规则惩处。",
+    "安保人员，常驻特遣队负责设施主要武装力量",
+    "随时可按 TAB 联系服务器管理员，服务器管理员会对你进行帮助。",
     "我们致力于打造友好的 RP 社区，请不要妨碍其他玩家扮演自己的角色。",
     "权限等级决定你的职权范围，请勿越权。",
     "发生收容突破时，请听从安保部门与 MTF 的指挥。",
     "RP 是服务器的根基——请扮演好你的角色，而不是只玩机制。",
     "禁止使用漏洞与作弊手段，发现请上报管理组。",
-    "进入科研与医疗部门需要 15 级权限",
-    "进入安保部门需要 20 级权限",
-    "我们随时欢迎反馈与建议，请在 Discord 联系我们",
-    "你可以加入服务器团队！我们正在招募管理员、协管和开发人员，详情见 Discord"
+    "游玩安保部门职业需要进行入职培训才可以转正",
+    "我们随时欢迎反馈与建议，请在 QQ群aaaa或黑盒频道联系我们",
+    "你可以加入服务器团队！我们正在招募管理员、白名单玩家和开发人员，详情见QQ群"
+  ];
+
+  // ── 3. 开发团队名单（手动维护，无需任何 Steam Key）──
+  // 作用有两个：① 在底部“开发团队”栏展示开发人员；② 拿 GMod 传来的玩家 SteamID 比对，
+  // 如果加载的玩家就是名单里的人，左上角显示“开发人员正在进入站点”徽章，且名单里他的卡片高亮。
+  // 新增一位开发人员就照着格式加一行（注意每行之间用英文逗号隔开）：
+  //   steamid64 : SteamID64，17 位数字（Steam 客户端→个人资料→复制网页 URL，/profiles/ 后面那串）
+  //   name      : 页面显示昵称
+  //   role      : 职位/头衔（会原样显示在徽章和卡片上）
+  //   avatar    : 可选，头像图片地址：可以填本地路径（如 "img/dev/mai.png"），也可以直接填 Steam 头像 URL
+  //               （从 https://steamcommunity.com/profiles/你的SteamID64/?xml=1 里的 <avatarFull> 取），
+  //               留空 "" 或用 Nickname 首字圆徽兜底；图片加载失败也会自动回退成昵称首字
+  //   steam     : 可选，Steam 主页链接，点击卡片会打开它；留空 "" 则卡片不可点击
+  const DEVELOPERS = [
+    { steamid64: "76561199834352913", name: "麦麦", role: "开发人员", avatar: "https://avatars.steamstatic.com/8f36bbbef697dfd66c8dc74a6f75f192d5c41008_full.jpg", steam: "https://steamcommunity.com/profiles/76561199834352913/" }
   ];
 
   // ── 幻灯片逻辑 ──
@@ -204,6 +246,74 @@
   const showTip=()=>{tipEl.style.opacity=0;setTimeout(()=>{tipEl.textContent=TIPS[ti];tipEl.style.opacity=1;ti=(ti+1)%TIPS.length;},500);};
   showTip(); setInterval(showTip,5000);
 
+  // ── 开发团队名单：渲染卡片 + 开发人员身份识别 ──
+  // 把 SteamID 统一成 SteamID64 格式。
+  // GMod 的 GameDetails 传进来的 steamid 一般已经是 17 位 SteamID64；
+  // 这里顺便兼容 STEAM_0:X:Y、[U:1:账号ID] 和 Steam 主页链接，方便手动填名单或调试。
+  function toSteamID64(id){
+    if(!id) return "";
+    const s=String(id).trim();
+    if(/^\d{17}$/.test(s)) return s;                                  // 已经是 SteamID64
+    const p=s.match(/profiles\/(\d{17})/); if(p) return p[1];          // Steam 主页链接
+    let m=s.match(/^STEAM_[0-5]:([01]):(\d+)$/);                       // 旧式 STEAM_X:Y:Z
+    if(m) return (76561197960265728n + BigInt(m[2])*2n + BigInt(m[1])).toString();
+    m=s.match(/^\[U:1:(\d+)\]$/); if(m) return (76561197960265728n + BigInt(m[1])).toString(); // 新式 [U:1:账号ID]
+    return s;
+  }
+
+  // 统一后的名单（每项多一个 sid 字段，即 SteamID64）
+  const DEV_LIST = DEVELOPERS.map(d=>({ ...d, sid: toSteamID64(d.steamid64) }));
+
+  // 渲染底部“开发团队”栏
+  const devsEl = document.getElementById('devs');
+  if(DEV_LIST.length){
+    const lbl=document.createElement('span'); lbl.className='devs-label'; lbl.textContent='开发团队';
+    devsEl.appendChild(lbl);
+    DEV_LIST.forEach(d=>{
+      const a=document.createElement('a'); a.className='dev'; a.setAttribute('data-sid', d.sid);
+      // 有 Steam 链接才可点击跳转，否则保持不可点的样式
+      if(d.steam){ a.href=d.steam; a.target='_blank'; a.rel='noopener noreferrer'; }
+      // 头像：先用昵称首字占位；配置了 avatar 就加载图片，加载成功再替换成图片，
+      // 图片地址失效/被墙时自动保留首字圆徽，不会出现裂图
+      const av=document.createElement('span'); av.className='av';
+      av.textContent = d.name ? d.name.charAt(0) : '?';
+      if(d.avatar){
+        const im=document.createElement('img'); im.alt=d.name;
+        im.onload=()=>{ av.textContent=''; av.appendChild(im); };
+        im.src=d.avatar;
+      }
+      // 右侧两行：昵称 / 职位
+      const tx=document.createElement('span');
+      const nm=document.createElement('div'); nm.className='nm'; nm.textContent=d.name;
+      const rl=document.createElement('div'); rl.className='rl'; rl.textContent=d.role;
+      tx.appendChild(nm); tx.appendChild(rl);
+      a.appendChild(av); a.appendChild(tx);
+      devsEl.appendChild(a);
+    });
+  } else {
+    devsEl.style.display='none';   // 名单为空时整行不占位
+  }
+
+  // 身份识别：拿玩家 SteamID 和名单比对
+  function applyDevIdentity(steamid){
+    const sid=toSteamID64(steamid);
+    if(!sid) return;
+    const me=DEV_LIST.find(d=>d.sid===sid);
+    if(!me) return;   // 不在名单里：什么都不显示，页面保持原样
+    // 左上角徽章
+    const badge=document.getElementById('dev-badge');
+    badge.textContent='★ '+ (me.role || '开发人员') +' '+ me.name +' 正在进入站点';
+    badge.className='dev-badge show';
+    // 名单里对应的卡片高亮，并追加“当前玩家”小标签
+    devsEl.querySelectorAll('.dev').forEach(c=>{
+      if(c.getAttribute('data-sid')===sid){
+        c.className='dev me';
+        const tag=document.createElement('span'); tag.className='me-tag'; tag.textContent='当前玩家';
+        c.querySelector('.nm').appendChild(tag);
+      }
+    });
+  }
+
   // ── 服务器信息显示 ──
   // GMod 并不是通过 URL 参数把服务器信息传给加载画面的，而是调用页面上的全局函数
   // GameDetails(...)。URL 参数仅作为在普通浏览器里调试时的兜底。
@@ -223,11 +333,14 @@
   // 服务器名、服务器网址、地图名、人数上限、SteamID、游戏模式
   window.GameDetails = function(servername, serverurl, mapname, maxplayers, steamid, gamemode){
     applyServerInfo(servername, mapname, maxplayers, gamemode);
+    applyDevIdentity(steamid);   // 第 5 个参数就是当前玩家的 SteamID，用来识别开发人员
   };
 
   // 兜底：不在游戏里时，从 URL 查询参数读取（例如 ?servername=测试&mapname=gm_construct&maxplayers=32&gamemode=darkrp）
+  // 调试开发人员识别可以在链接后加 &steamid=76561199834352913
   const q = new URLSearchParams(location.search);
   applyServerInfo(q.get('servername'), q.get('mapname'), q.get('maxplayers'), q.get('gamemode'));
+  applyDevIdentity(q.get('steamid'));
 
   // ── 背景音乐 + 静音按钮 ──
   const bgm=document.getElementById('bgm'); bgm.volume=0.22;   // 音量 22%
