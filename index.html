@@ -12,7 +12,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Paranoia SCP-RP — 加载中</title>
+<title>WHT SCP-RP — 加载中</title>
 <!-- 在线字体：Montserrat（只含拉丁字符，中文会自动回退到系统字体）。断网或打不开时会退回默认字体，不影响使用 -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -71,12 +71,28 @@
   .gold-line{width:64px;height:3px;background:var(--gold);margin-top:16px}
 
   /* 右上角服务器信息：右对齐，字段名为灰字，值为白字/金字 */
-  .srv{text-align:right;font-size:13px;color:var(--txt2);line-height:1.9}
+  .srv{text-align:right;font-size:13px;color:var(--txt2);line-height:1.9;max-width:360px}
   .srv .row b{color:var(--txt);font-weight:600}
   .srv .row span{color:var(--gold)}
+  /* 标语行：限宽可折行，避免长句把右侧信息块撑得过宽 */
+  .srv .slogan{color:var(--txt);font-size:12px;line-height:1.7;margin-top:2px;white-space:normal}
 
-  /* 中间：轮播显示的提示/规则文字 */
-  .center{align-self:center;text-align:center;max-width:760px}
+  /* ── 本周榜单（小尺寸，放在右上角服务器信息下方） ── */
+  #top{display:none;margin-top:12px;padding:7px 12px 9px;border-radius:5px;text-align:left;
+    background:rgba(18,22,26,.55);border:1px solid rgba(183,138,42,.3)}
+  #top.show{display:inline-block}
+  #top .top-h{font-size:11px;letter-spacing:.3em;color:var(--gold);font-weight:600;margin-bottom:4px}
+  #top .top-cols{display:flex;gap:16px}
+  #top .col{min-width:84px}
+  #top .col-t{font-size:11px;color:var(--gold);font-weight:700;margin-bottom:3px;padding-bottom:2px;border-bottom:1px solid rgba(183,138,42,.3)}
+  #top .row2{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:11px;line-height:1.6;color:var(--txt);white-space:nowrap}
+  #top .row2 i{font-style:normal;color:var(--txt3);margin-right:3px}
+  #top .row2 .n{max-width:76px;overflow:hidden;text-overflow:ellipsis}
+  #top .row2 b{color:var(--hl);font-weight:600}
+  #top .empty{font-size:11px;color:var(--txt3)}
+
+  /* 中间：轮播显示的提示/规则文字（向上提一点，不再正居中） */
+  .center{align-self:center;text-align:center;max-width:760px;transform:translateY(-290px)}
   /* 小标签“人员简报” */
   .tip-label{font-size:12px;letter-spacing:.34em;color:var(--gold);text-transform:uppercase;font-weight:600;margin-bottom:10px}
   /* 提示正文：固定最小高度 56px，避免文字长短不同导致整体跳动；透明度 0.5s 过渡用于淡入淡出 */
@@ -109,8 +125,20 @@
     justify-content:center;font-size:18px;transition:.2s}
   #mute:hover{border-color:var(--gold);background:#1c2024}
 
+  /* ── 服务器忠诚玩家榜单（开发团队上方的小标签，人多时自动换行） ── */
+  .loyal{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .loyal-label{font-size:11px;letter-spacing:.24em;color:var(--gold);font-weight:600}
+  .loyal .tag{display:inline-flex;align-items:center;gap:5px;padding:2px 8px 2px 3px;border-radius:4px;
+    background:var(--card);border:1px solid rgba(183,138,42,.28);color:var(--txt);text-decoration:none;transition:.2s}
+  .loyal .tag:hover{border-color:var(--gold);background:#1c2024}
+  .loyal .av{width:20px;height:20px;border-radius:50%;flex:0 0 20px;display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(135deg,var(--gold),var(--hl));color:#111;font-weight:700;font-size:10px;overflow:hidden}
+  .loyal .av img{width:100%;height:100%;object-fit:cover;display:block}
+  .loyal .nm{font-size:11px;font-weight:600;line-height:1.3}
+  .loyal .rl{font-size:10px;color:var(--txt2);line-height:1.3}
+
   /* ── 开发团队展示栏（底部状态行上方的一排卡片，由脚本里的 DEVELOPERS 名单生成） ── */
-  .devs{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .devs{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:38px}
   .devs-label{font-size:12px;letter-spacing:.3em;color:var(--gold);font-weight:600;text-transform:uppercase}
   /* 单张开发人员卡片：左头像 + 右昵称/职位，整张卡片可点击跳转 Steam 主页 */
   .dev{display:flex;align-items:center;gap:10px;padding:7px 14px 7px 8px;border-radius:5px;
@@ -151,10 +179,12 @@
       <!-- 右上角：服务器信息（由 GMod 传入的 GameDetails 或 URL 参数填充） -->
       <div class="srv">
         <div class="row"><b id="srv-name">加载中，稍安勿躁……</b></div>
-        <div class="row">模式：DarckRP<span id="srv-gm">—</span></div>
-        <div class="row">地图：SITE09<span id="srv-map">—</span></div>
-        <div class="row">人数上限：不知道<span id="srv-max">—</span></div>
-		    <div class="row">这里不是小孩子过家家<span id="srv-XHZ">—</span></div>
+        <div class="row">模式：<span id="srv-gm">—</span></div>
+        <div class="row">地图：<span id="srv-map">—</span></div>
+        <div class="row">人数：<span id="srv-max">—</span></div>
+        <div class="slogan">这里不是小孩子过家家，时刻注意你的游戏行为</div>
+        <!-- 本周榜单：由同目录 top.js 提供数据（window.WEEKLY_TOP，格式同插件 current.json），无数据时整块隐藏 -->
+        <div id="top"></div>
       </div>
     </div>
 
@@ -166,6 +196,8 @@
 
     <!-- 底部：加载状态 + 进度条 + 链接/静音 -->
     <div class="bottom">
+      <!-- 服务器忠诚玩家榜单：小标签，内容由脚本里的 LOYAL 名单自动生成，名单为空时整行隐藏 -->
+      <div class="loyal" id="loyal"></div>
       <!-- 开发团队展示栏：内容由脚本里的 DEVELOPERS 名单自动生成，名单为空时整行隐藏 -->
       <div class="devs" id="devs"></div>
       <div class="status"><span class="dot"></span><span>正在加载站点资源……请勿关闭窗口</span></div>
@@ -174,6 +206,7 @@
         <div class="links">
           <a href="https://chat.xiaoheihe.cn/app/room/4012606390641737728" target="_blank">黑盒语音</a>
           <a href="https://docs.qq.com/doc/DR0VqYUJkY29jR0VE" target="_blank">规则</a>
+		  
         </div>
         <div id="mute" title="声音">♪</div>
       </div>
@@ -184,6 +217,9 @@
   <audio id="bgm" loop autoplay></audio>
 
 
+
+<!-- 本周榜单数据（可选）：由周榜插件输出的 current.json 转换而来，文件不存在时页面照常显示 -->
+  <script src="top.js"></script>
 
 <script>
   // ── 1. 幻灯片图片列表：把图片放进 img/ 目录后在这里按文件名列出 ──
@@ -221,6 +257,18 @@
     { steamid64: "76561199834352913", name: "麦麦", role: "开发人员", avatar: "https://avatars.steamstatic.com/8f36bbbef697dfd66c8dc74a6f75f192d5c41008_full.jpg", steam: "https://steamcommunity.com/profiles/76561199834352913/" }
   ];
 
+  // ── 3-1. 服务器忠诚玩家榜单（手动维护，格式和开发团队一样，只是页面上显示成更小的标签）──
+  //   steamid64 : 可留空，仅供你自己备注
+  //   name      : 显示的玩家名字
+  //   role      : 称号/备注（显示在名字后面，小号灰字）
+  //   avatar    : 可选，Steam 头像地址；留空则用名字首字圆徽，图片加载失败也会自动回退
+  //   steam     : 可选，Steam 主页链接；填了点标签会打开它
+  // 人多就一行一个往下加，页面会自动换行；名单为空时整行不显示。
+  const LOYAL = [
+    { steamid64: "76561199834352913", name: "麦麦", role: "白名单玩家", avatar: "https://avatars.st.dl.eccdnx.com/8f36bbbef697dfd66c8dc74a6f75f192d5c41008_full.jpg", steam: "https://steamcommunity.com/profiles/76561199834352913/" },
+    { steamid64: "76561199834352913", name: "麦麦", role: "历史白名单玩家", avatar: "https://avatars.st.dl.eccdnx.com/8f36bbbef697dfd66c8dc74a6f75f192d5c41008_full.jpg", steam: "https://steamcommunity.com/profiles/76561199834352913/" }
+  ];
+
   // ── 幻灯片逻辑 ──
   const sc = document.getElementById('slides');
   // 为每张图片创建一个 .slide 图层：第一张默认加 active（立即可见），其余靠定时器轮换
@@ -242,9 +290,9 @@
 
   // ── 简报轮播逻辑 ──
   const tipEl=document.getElementById('tip'); let ti=0;
-  // 先淡出(透明度0) → 0.5s 后换文字再淡入，整体每 5 秒一次
+  // 先淡出(透明度0) → 0.5s 后换文字再淡入，整体每 6 秒一次
   const showTip=()=>{tipEl.style.opacity=0;setTimeout(()=>{tipEl.textContent=TIPS[ti];tipEl.style.opacity=1;ti=(ti+1)%TIPS.length;},500);};
-  showTip(); setInterval(showTip,5000);
+  showTip(); setInterval(showTip,6000);
 
   // ── 开发团队名单：渲染卡片 + 开发人员身份识别 ──
   // 把 SteamID 统一成 SteamID64 格式。
@@ -294,6 +342,30 @@
     devsEl.style.display='none';   // 名单为空时整行不占位
   }
 
+  // 渲染“服务器忠诚玩家”小标签栏（样式比开发团队卡片小一圈，适合放很多人）
+  const loyalEl = document.getElementById('loyal');
+  if(LOYAL.length){
+    const lbl=document.createElement('span'); lbl.className='loyal-label'; lbl.textContent='服务器大恩人';
+    loyalEl.appendChild(lbl);
+    LOYAL.forEach(d=>{
+      const a=document.createElement('a'); a.className='tag';
+      if(d.steam){ a.href=d.steam; a.target='_blank'; a.rel='noopener noreferrer'; }
+      const av=document.createElement('span'); av.className='av';
+      av.textContent = d.name ? d.name.charAt(0) : '?';
+      if(d.avatar){
+        const im=document.createElement('img'); im.alt=d.name;
+        im.onload=()=>{ av.textContent=''; av.appendChild(im); };
+        im.src=d.avatar;
+      }
+      const nm=document.createElement('span'); nm.className='nm'; nm.textContent=d.name;
+      a.appendChild(av); a.appendChild(nm);
+      if(d.role){ const rl=document.createElement('span'); rl.className='rl'; rl.textContent=d.role; a.appendChild(rl); }
+      loyalEl.appendChild(a);
+    });
+  } else {
+    loyalEl.style.display='none';   // 名单为空时整行不占位
+  }
+
   // 身份识别：拿玩家 SteamID 和名单比对
   function applyDevIdentity(steamid){
     const sid=toSteamID64(steamid);
@@ -341,6 +413,24 @@
   const q = new URLSearchParams(location.search);
   applyServerInfo(q.get('servername'), q.get('mapname'), q.get('maxplayers'), q.get('gamemode'));
   applyDevIdentity(q.get('steamid'));
+
+  // ── 本周榜单：读取同目录 top.js 里手动填写的 window.WEEKLY_TOP ──
+  // 每项格式为 ["名字", "数值"]，按顺序即名次；名字留空的条目会被跳过，三个榜全为空时整块隐藏。
+  (function(){
+    const d = window.WEEKLY_TOP, el = document.getElementById('top');
+    if(!d) return;
+    const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const cols = [['kills','恶人榜击杀最多'],['deaths','死亡榜死亡最多'],['online','在线榜最长在线时长']];
+    const lists = cols.map(c => (Array.isArray(d[c[0]]) ? d[c[0]] : []).filter(p => Array.isArray(p) && String(p[0]==null?'':p[0]).trim()));
+    if(!lists.some(l => l.length)) return;   // 三个榜都没填，不占位置
+    el.innerHTML = '<div class="top-h">本周榜单</div><div class="top-cols">' + cols.map((c,ci) => {
+      const rows = lists[ci].map((p,i) =>
+        '<div class="row2"><span class="n"><i>' + (i+1) + '</i>' + esc(p[0]) + '</span><b>' + esc(p[1]) + '</b></div>'
+      ).join('');
+      return '<div class="col"><div class="col-t">' + c[1] + '</div>' + (rows || '<div class="empty">暂无</div>') + '</div>';
+    }).join('') + '</div>';
+    el.className = 'show';
+  })();
 
   // ── 背景音乐 + 静音按钮 ──
   const bgm=document.getElementById('bgm'); bgm.volume=0.22;   // 音量 22%
